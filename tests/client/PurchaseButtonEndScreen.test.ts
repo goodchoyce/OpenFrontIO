@@ -497,6 +497,10 @@ describe("end-screen shortfall box: focus", () => {
     expect(dialog.returnFocus).toBe(hardButton(b));
   });
 
+  // Hard to test by hand: Plutonium comes from in-game rewards, which take a
+  // long time to earn, so reaching a real end-screen Plutonium offer can take
+  // many games. These tests stand in for that flow.
+  //
   // A double click, or a second press aimed at the screen behind the box,
   // must not buy the item: the confirm waits a moment after it opens.
   it("the end-screen confirm holds its button for a moment after it opens", async () => {
