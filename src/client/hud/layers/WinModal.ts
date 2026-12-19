@@ -1047,6 +1047,7 @@ export class WinModal extends LitElement implements Controller {
                 }}
                 .priceHard=${hard ?? null}
                 .priceSoft=${soft ?? null}
+                .holdConfirmOnOpen=${true}
                 .rarity=${pattern?.rarity ?? "common"}
                 .itemName=${cosmeticSelectionLabel(resolved)}
                 .onPurchaseHard=${() => purchaseCosmetic(resolved, "hard", { kind: "post_game" }, hard)}

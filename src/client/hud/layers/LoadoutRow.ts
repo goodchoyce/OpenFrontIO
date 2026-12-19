@@ -307,6 +307,7 @@ export class LoadoutRow extends LitElement {
       .listPriceSoft=${prices.listPriceSoft}
       .promotion=${prices.promotion}
       .preflight=${(method: "hard" | "soft") => this.check(entry, method)}
+      .holdConfirmOnOpen=${true}
       .busyKey=${key}
       .rarity=${String(entry.item.rarity)}
       .itemName=${cardItemName(entry.type, entry.item)}

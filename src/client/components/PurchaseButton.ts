@@ -336,6 +336,14 @@ export class PurchaseButton extends LitElement {
     null;
 
   /**
+   * Hold the confirm box's button for END_SCREEN_CONFIRM_ARM_MS after the box
+   * opens. Set by the end screen's buy buttons only: the Store and the
+   * Inventory confirm at once, as before.
+   */
+  @property({ attribute: false })
+  holdConfirmOnOpen = false;
+
+  /**
    * Keep an empty line where this payment method's button would go. Set by
    * grids where sibling cards do offer the method, so the same currency lands
    * on the same line across the row.
@@ -392,7 +400,7 @@ export class PurchaseButton extends LitElement {
   } | null = null;
   @state() private ownBusy = false;
   // Whether the open end-screen confirm may be confirmed yet (see
-  // END_SCREEN_CONFIRM_ARM_MS). Always true in the Store.
+  // END_SCREEN_CONFIRM_ARM_MS). Always true unless holdConfirmOnOpen is set.
   @state() private confirmArmed = true;
   private confirmArmTimer: ReturnType<typeof setTimeout> | null = null;
   /** The currency last tapped, so the shortfall box can give focus back to
@@ -508,9 +516,8 @@ export class PurchaseButton extends LitElement {
     const busyKey = this.busyKey;
     const preflight = this.preflight;
     if (preflight === null) {
-      this.clearConfirmArmTimer();
-      this.confirmArmed = true;
       this.confirmingPurchase = { method, itemName, item, handler, busyKey };
+      this.openConfirmHold();
       return;
     }
     // Busy while the balance is read, so a second tap can't start another.
@@ -526,7 +533,7 @@ export class PurchaseButton extends LitElement {
             busyKey,
             balance: check.balance,
           };
-          this.armConfirm();
+          this.openConfirmHold();
         } else if (check.info) {
           this.insufficient = check.info;
           this.insufficientKey = busyKey;
@@ -538,6 +545,16 @@ export class PurchaseButton extends LitElement {
       .finally(() => {
         this.ownBusy = false;
       });
+  }
+
+  /** A confirm box just opened: an opted-in button waits, the rest confirm at once. */
+  private openConfirmHold(): void {
+    if (!this.holdConfirmOnOpen) {
+      this.clearConfirmArmTimer();
+      this.confirmArmed = true;
+      return;
+    }
+    this.armConfirm();
   }
 
   /** Holds the confirm button of a just-opened end-screen confirm box. */
