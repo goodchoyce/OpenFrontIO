@@ -463,7 +463,8 @@ export class PurchaseButton extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this.clearSaleEndTimer();
-    this.clearConfirmArmTimer();
+    // The hold timer stays: it only re-enables the confirm, so a box that is
+    // reattached still enables on time.
   }
 
   protected updated(changed: Map<PropertyKey, unknown>) {

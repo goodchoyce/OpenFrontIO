@@ -526,6 +526,30 @@ describe("end-screen shortfall box: focus", () => {
     }
   });
 
+  // Leaving the page during the hold must not leave the confirm disabled once
+  // the element is back: the hold ends on its own timer either way.
+  it("a disconnect during the hold still ends it, so the confirm enables on reattach", async () => {
+    vi.useFakeTimers();
+    try {
+      const b = await mountButton({
+        holdConfirmOnOpen: true,
+        preflight: async () => ({ ok: true as const, balance: 500 }),
+        onPurchaseHard: vi.fn(async () => undefined),
+      });
+      hardButton(b).click();
+      await vi.advanceTimersByTimeAsync(0);
+      await b.updateComplete;
+      expect(confirmBox(b)!.confirmDisabled).toBe(true);
+      b.remove();
+      await vi.advanceTimersByTimeAsync(1000);
+      document.body.appendChild(b);
+      await b.updateComplete;
+      expect(confirmBox(b)!.confirmDisabled).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   // The end screen's skins box offers its item with no balance check, so the
   // hold must not depend on one.
   it("an end-screen offer with no balance check holds its confirm too", async () => {
